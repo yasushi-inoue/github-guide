@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GitHub Guide">
+<meta name="theme-color" content="#0d1117">
+<title>GitHub を実体で理解する 🐙</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0d1117;
+    --bg-2: #010409;
+    --surface: #161b22;
+    --surface-2: #21262d;
+    --border: #30363d;
+    --border-2: #3d444d;
+    --accent: #58a6ff;
+    --accent-2: #a371f7;
+    --success: #3fb950;
+    --warning: #f0883e;
+    --danger: #f85149;
+    --text: #f0f6fc;
+    --text-dim: #8b949e;
+    --code-bg: #1c2129;
+  }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', 'Inter', sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* ===== Sticky Top Nav ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+  .topbar-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand .octo { font-size: 22px; }
+  .brand small {
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .topnav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -4px;
+  }
+  .topnav::-webkit-scrollbar { display: none; }
+  .topnav a {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .topnav a:hover, .topnav a:active {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border-2);
+  }
+
+  /* ===== Hero ===== */
+  .hero {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 36px 20px 28px;
+    text-align: center;
+    background:
+      radial-gradient(ellipse at top, rgba(88,166,255,0.10), transparent 60%),
+      radial-gradient(ellipse at bottom, rgba(163,113,247,0.06), transparent 60%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 {
+    font-size: 28px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+  }
+  .hero .lead {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.65;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .hero .tagline {
+    display: inline-flex;
+    gap: 6px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hero .tagline span {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ===== Layout ===== */
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  section {
+    padding: 36px 0 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  section:last-of-type { border-bottom: none; }
+  section h2 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  section h2 .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    background: rgba(88,166,255,0.10);
+    border: 1px solid rgba(88,166,255,0.30);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  section .lead-p {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  section h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 24px 0 10px;
+    color: var(--text);
+  }
+  section p {
+    margin-bottom: 14px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  /* ===== Cards ===== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .card.accent { border-color: rgba(88,166,255,0.4); background: rgba(88,166,255,0.04); }
+  .card.warn { border-color: rgba(240,136,62,0.4); background: rgba(240,136,62,0.04); }
+  .card.danger { border-color: rgba(248,81,73,0.4); background: rgba(248,81,73,0.05); }
+  .card.success { border-color: rgba(63,185,80,0.4); background: rgba(63,185,80,0.04); }
+  .card h3:first-child, .card h4:first-child { margin-top: 0; }
+  .card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .card.accent .card-label { color: var(--accent); }
+  .card.warn .card-label { color: var(--warning); }
+  .card.danger .card-label { color: var(--danger); }
+  .card.success .card-label { color: var(--success); }
+
+  /* ===== Code ===== */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #f0d8a8;
+    border: 1px solid var(--border);
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 12px 0;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  pre code {
+    background: transparent;
+    padding: 0;
+    border: none;
+    color: var(--text);
+    font-size: inherit;
+  }
+  pre .cmt { color: var(--text-dim); }
+  pre .key { color: var(--accent); }
+  pre .str { color: #a5d6ff; }
+  pre .num { color: #79c0ff; }
+
+  /* ===== Glossary ===== */
+  .term {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .term[open] { border-color: var(--border-2); }
+  .term summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.15s;
+    user-select: none;
+  }
+  .term summary::-webkit-details-marker { display: none; }
+  .term summary:hover { background: var(--surface-2); }
+  .term summary::after {
+    content: '＋';
+    margin-left: auto;
+    color: var(--text-dim);
+    font-size: 18px;
+    line-height: 1;
+    transition: transform 0.2s;
+  }
+  .term[open] summary::after { content: '−'; }
+  .term-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .term-name code {
+    font-size: 13px;
+    margin-left: 6px;
+    color: var(--accent);
+    background: rgba(88,166,255,0.10);
+    border-color: rgba(88,166,255,0.25);
+  }
+  .term-meaning {
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-left: auto;
+    margin-right: 8px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    max-width: 38%;
+  }
+  .term-body {
+    padding: 0 16px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-2);
+    padding-top: 14px;
+  }
+  .term-body p { font-size: 13.5px; }
+  .term-body .example {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--code-bg);
+    border-radius: 6px;
+    border-left: 2px solid var(--accent);
+    font-size: 12.5px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .term-body .example b {
+    color: var(--accent);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ===== Diagram ===== */
+  .three-places {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .place {
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    position: relative;
+  }
+  .place.local { border-color: rgba(88,166,255,0.4); }
+  .place.cloud { border-color: rgba(163,113,247,0.4); }
+  .place.public { border-color: rgba(63,185,80,0.4); }
+  .place .place-icon {
+    font-size: 22px;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .place .place-name {
+    font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .place.local .place-name { color: var(--accent); }
+  .place.cloud .place-name { color: var(--accent-2); }
+  .place.public .place-name { color: var(--success); }
+  .place .place-desc {
+    font-size: 12.5px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .arrow {
+    text-align: center;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 0;
+  }
+  .arrow code { font-size: 11px; }
+
+  /* ===== Scenario ===== */
+  .scenario {
+    margin-bottom: 24px;
+    padding: 0;
+  }
+  .scenario-num {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+  }
+  .scenario h3 {
+    margin: 6px 0 12px;
+  }
+  .scenario .step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .scenario .step-num {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== Comparison ===== */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .compare > div {
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .compare h4 {
+    font-size: 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .compare ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .compare ul li { margin-bottom: 2px; }
+
+  /* ===== Footer ===== */
+  footer {
+    max-width: 760px;
+    margin: 40px auto 0;
+    padding: 28px 20px 40px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer .repo-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  /* ===== Highlights / accents ===== */
+  .key-quote {
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    margin: 16px 0;
+    background: rgba(88,166,255,0.06);
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .key-quote b { color: var(--accent); font-weight: 700; }
+
+  /* ===== Inline list ===== */
+  ul.bullets {
+    margin: 8px 0 14px;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.85;
+  }
+  ul.bullets li { margin-bottom: 4px; }
+  ul.bullets li b { color: var(--accent); }
+
+  /* ===== Small utilities ===== */
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .pill.do { background: rgba(63,185,80,0.15); color: var(--success); border: 1px solid rgba(63,185,80,0.35); }
+  .pill.dont { background: rgba(248,81,73,0.15); color: var(--danger); border: 1px solid rgba(248,81,73,0.35); }
+  .pill.maybe { background: rgba(240,136,62,0.15); color: var(--warning); border: 1px solid rgba(240,136,62,0.35); }
+
+  @media (min-width: 600px) {
+    .hero h1 { font-size: 34px; }
+    section h2 { font-size: 26px; }
+    .three-places { grid-template-columns: repeat(3, 1fr); }
+    .arrow { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="octo">🐙</span> GitHubを実体で理解する
+      <small>v1.0</small>
+    </div>
+    <nav class="topnav">
+      <a href="#why">なぜ</a>
+      <a href="#places">3つの場所</a>
+      <a href="#terms">用語集</a>
+      <a href="#scenarios">シーン別</a>
+      <a href="#claude">Claude Code</a>
+      <a href="#rollback">戻し方</a>
+      <a href="#start">始め方</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <h1>GitHubを<br>実体で理解する 🐙</h1>
+  <p class="lead">
+    「コードを失わない・戻れる・共有できる」仕組みのガイド。<br>
+    用語の暗記より、<b style="color:var(--text)">なぜそれが必要か</b>に焦点を当てます。
+  </p>
+  <div class="tagline">
+    <span>FOR OPERATORS</span>
+    <span>NOT FOR DEVS</span>
+    <span>iPhone OK</span>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================ -->
+<section id="why">
+  <h2><span class="num">01</span>なぜGitHubが必要か</h2>
+  <p class="lead-p">道具の説明より、それが解決する不安の話から始めます。</p>
+
+  <div class="card accent">
+    <div class="card-label">3つの不安</div>
+    <h3 style="margin-top:6px">PCが壊れたら全部失う？</h3>
+    <p>USBバックアップは「最後の保存時点」までしか戻れない。GitHubは<b>すべての変更履歴</b>がクラウドに残るので、PCを丸ごと失っても <code>git clone</code> 一発で全部戻ってきます。</p>
+    <h3>修正したらやっぱり前の方が良かった</h3>
+    <p>Wordの「元に戻す」は閉じたら消える。GitHubは<b>名前付きの過去スナップショット（タグ）</b>を何個でも残せて、何ヶ月後でも戻れます。</p>
+    <h3>別のPCやスマホから見たい</h3>
+    <p>ファイルをメール添付・USB持ち歩きはバージョンが分裂する。GitHubは<b>世界中のPCから同じプロジェクト</b>を見られて、編集も同期できます。</p>
+  </div>
+
+  <div class="key-quote">
+    <b>本質</b>: GitHubは「コードを書く道具」ではなく、<b>「書いたコードを安全に保管・共有・遡る場所」</b>です。Claude CodeやVS Codeが料理人なら、GitHubは食材庫＋レシピ史。
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="places">
+  <h2><span class="num">02</span>3つの場所モデル</h2>
+  <p class="lead-p">GitHubを使うと、あなたのプロジェクトは3つの場所に分散して存在します。これを掴めば全体像が一気に見える。</p>
+
+  <div class="three-places">
+    <div class="place local">
+      <span class="place-icon">💻</span>
+      <div class="place-name">あなたのPC</div>
+      <div class="place-desc">編集・実行する作業場。Claude Code・VS Codeが動く。<br>📂 <code>C:\...\github-guide\</code></div>
+    </div>
+    <div class="arrow">⇅ <code>git push / git pull</code></div>
+    <div class="place cloud">
+      <span class="place-icon">☁️</span>
+      <div class="place-name">GitHubサーバー</div>
+      <div class="place-desc">バックアップ・履歴・共有の中央。世界中の誰でも（Publicなら）読める。<br>🔗 <code>github.com/yasushi-inoue/...</code></div>
+    </div>
+    <div class="arrow">↓ 自動デプロイ</div>
+    <div class="place public">
+      <span class="place-icon">🌐</span>
+      <div class="place-name">GitHub Pages（公開URL）</div>
+      <div class="place-desc">アプリやサイトとして実際に動く場所。iPhone Safariでも見られる。<br>🔗 <code>yasushi-inoue.github.io/...</code></div>
+    </div>
+  </div>
+
+  <p>大事なのは<b style="color:var(--accent)">それぞれが独立した存在</b>だということ。PCのファイルを編集してもGitHubは変わらない（pushが必要）。GitHubが更新されてもPagesがすぐ反映されるわけではない（数十秒〜2分の自動デプロイ）。この時間差を理解すると、トラブルがほぼ消えます。</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="terms">
+  <h2><span class="num">03</span>用語集</h2>
+  <p class="lead-p">クリックで詳細展開。各用語に「具体例」を添えています。</p>
+
+  <details class="term">
+    <summary>
+      <span class="term-name">Repository <code>repo</code></span>
+      <span class="term-meaning">プロジェクト1つ分の箱</span>
+    </summary>
+    <div class="term-body">
+      <p>1つの「プロジェクト」を入れる箱。コードファイル・履歴・ブランチ・タグ全部が入る単位。</p>
+      <div class="example">
+        <b>具体例</b>
+        ジム英語アプリ <code>gym-english</code> は1つのリポジトリ。<br>
+        このガイド <code>github-guide</code> は別のリポジトリ。<br>
+        プロジェクトが増えれば、リポジトリも増える。
+      </div>
+    </div>
+  </details>
+
+  <details class="term">
+    <summary>
+      <span class="term-name">Commit <code>commit</code></span>
+      <span class="term-meaning">変更のスナップショット</span>
+    </summary>
+    <div class="term-body">
+      <p>「ここまでの変更を1つの塊として保存する」操作。各コミットには<b>誰が・いつ・何を変えた・なぜ</b>が記録される。</p>
+      <p>Wordの「上書き保存」と違って、コミットは<b>過去のコミットを上書きしない</b>。新しいコミットは追加されていく。だから何度でも遡れる。</p>
+      <div class="example">
+        <b>具体例</b>
+        gym-english に <code>v2</code> を導入した時、コミットメッセージは「英会話アプリv2：チャンク学習化＋シャドーイングモード追加」。<br>
+        後で「あの修正いつだっけ？」と <code>git log</code> で履歴を見ると、このメッセージが目印になる。
+      </div>
+    </div>
+  </details>
+
+  <details class="term">
+    <summary>
+      <span class="term-name">Push / Pull <code>push / pull</code></span>
+      <span class="term-meaning">アップロード／ダウンロード</span>
+    </summary>
+    <div class="term-body">
+      <p><b>push</b>: PCの変更をGitHubに送る。「アップロード」のイメージ。<br>
+      <b>pull</b>: GitHubの最新をPCに取り込む。「ダウンロード＋自分の変更にマージ」。</p>
+      <p>1人で1台のPCで作業している間は <code>push</code> だけで足りる。複数PCや他人と共同作業すると <code>pull</code> が出てくる。</p>
+      <div class="example">
+        <b>具体例</b>
+        VS Codeのソース管理パネルにある「↑3」「↓0」のような表示は、「あと3つpushすべきコミットがある／pullすべきものは0」の意味。
+      </div>
+    </div>
+  </details>
+
+  <details class="term">
+    <summary>
+      <span class="term-name">Clone <code>git clone</code></span>
+      <span class="term-meaning">リポジトリ全体をPCに複製</span>
+    </summary>
+    <div class="term-body">
+      <p>GitHubにあるリポジトリを「全部・全履歴つき」でPCにコピーするコマンド。新しいPCで作業を始める時の最初の1手。</p>
+      <p>来ないものは：<code>.gitignore</code>で除外したファイル、グローバル設定、インストール済みツール。詳しくは「シーン別ガイド」へ。</p>
+      <div class="example">
+        <b>具体例</b>
+        自宅のMacに <code>git clone https://github.com/yasushi-inoue/gym-english.git</code> と打つと、約10秒で全部出現。すぐに編集を続けられる（ただしPC側にGit・VS Codeが入っている前提）。
+      </div>
+    </div>
+  </details>
+
+  <details class="term">
+    <summary>
+      <span class="term-name">Branch <code>branch</code></span>
+      <span class="term-meaning">並行世界の作業場</span>
+    </summary>
+    <div class="term-body">
+      <p>同じプロジェクトの「別バージョン」を並行して作るための仕組み。<code>main</code>ブランチが本番、<code>feature/v2</code>のような別ブランチで実験する。</p>
+      <p>気に入らなければブランチごと捨てれば<b>本番（main）には一切影響しない</b>。実験用の保険として強力。</p>
+      <div class="example">
+        <b>具体例</b>
+        gym-english の v2 開発時、<code>feature/v2</code> ブランチを作って実装→テスト→気に入った→main にマージ、という流れ。<br>
+        もし気に入らなければ <code>git branch -D feature/v2</code> でブランチごと消せる。
+      </div>
+    </div>
+  </details>
+
+  <details class="term">
+    <summary>
+      <span class="term-name">Merge <code>merge</code></span>
+      <span class="term-meaning">ブランチを合流させる</span>
+    </summary>
+    <div class="term-body">
+      <p>別ブランチで進めた作業を main に取り込む操作。「実験OK→本番に投入」のタイミングで使う。</p>
+      <div class="example">
+        <b>具体例</b>
+        v2の実装が気に入ったので、<code>git merge feature/v2</code> で main に合流。これでGitHub Pagesに公開されているURLがv2の中身に切り替わる。
+      </div>
+    </div>
+  </details>
+
+  <details class="term">
+    <summary>
+      <span class="term-name">Tag <code>v1.0</code></span>
+      <span class="term-meaning">特定コミットへの名札</span>
+    </summary>
+    <div class="term-body">
+      <p>特定のコミットに「v1.0」「v2.0」のような<b>分かりやすい名前</b>を付ける機能。後から「v1.0に戻して」と頼むだけで戻せるようになる。</p>
+      <p>大きな修正の前にタグを打っておくと、後悔した時に救われる。</p>
+      <div class="example">
+        <b>具体例</b>
+        gym-english の <code>v1.0</code> = 初回40単語版、<code>v2.0</code> = チャンク+シャドー版。<br>
+        どちらの時点にも <code>git checkout v1.0 -- index.html</code> 1行で戻せる。
+      </div>
+    </div>
+  </details>
+
+  <details class="term">
+    <summary>
+      <span class="term-name">Remote / Origin <code>origin</code></span>
+      <span class="term-meaning">繋がっているGitHubの場所</span>
+    </summary>
+    <div class="term-body">
+      <p><b>remote</b>: PCのリポジトリが繋がっている「外の場所」のこと。普通はGitHubサーバー上の自分のリポジトリ。<br>
+      <b>origin</b>: そのremoteの標準的なあだ名。<code>git push origin main</code> = 「originという名のremoteのmainブランチに送る」。</p>
+      <div class="example">
+        <b>具体例</b>
+        <code>git remote -v</code> と打つと、<br>
+        <code>origin  https://github.com/yasushi-inoue/gym-english.git (push)</code><br>
+        のように繋がり先が表示される。
+      </div>
+    </div>
+  </details>
+
+  <details class="term">
+    <summary>
+      <span class="term-name">.gitignore</span>
+      <span class="term-meaning">追跡しないファイルのリスト</span>
+    </summary>
+    <div class="term-body">
+      <p>「これらのファイルは Git に追跡させない」と宣言する設定ファイル。APIキー（<code>.env</code>）、巨大なライブラリ（<code>node_modules/</code>）、OS自動生成ファイル（<code>Thumbs.db</code>）などを除外する。</p>
+      <p>GitHubに上げたくないものを物理的に上げない安全装置。</p>
+      <div class="example">
+        <b>具体例（2階層構成）</b>
+        <code>~/.gitignore_global</code>: OS共通の除外（全リポジトリで自動適用）<br>
+        <code>./.gitignore</code>: そのリポジトリ固有の除外（<code>.env</code>等）
+      </div>
+    </div>
+  </details>
+
+  <details class="term">
+    <summary>
+      <span class="term-name">GitHub Pages</span>
+      <span class="term-meaning">無料の静的サイトホスティング</span>
+    </summary>
+    <div class="term-body">
+      <p>リポジトリの中の <code>index.html</code> を、自動で公開URLとして配信してくれる機能。HTMLとCSSとJavaScriptで作ったものなら何でも動く。</p>
+      <p>ただし「公開」なので、世界中から見える。社内秘や認証付き配信には向かない（その場合は Cloudflare Access 等を組み合わせる）。</p>
+      <div class="example">
+        <b>具体例</b>
+        gym-english リポジトリのSettings → Pagesでmainブランチを指定 → <br>
+        <code>https://yasushi-inoue.github.io/gym-english/</code><br>
+        が世界中からアクセス可能に。
+      </div>
+    </div>
+  </details>
+
+  <details class="term">
+    <summary>
+      <span class="term-name">Fork / Pull Request</span>
+      <span class="term-meaning">他人のリポジトリへの提案</span>
+    </summary>
+    <div class="term-body">
+      <p><b>fork</b>: 他人のリポジトリを自分のアカウントにコピーする。<br>
+      <b>pull request (PR)</b>: forkして変更したものを、元のリポジトリに「取り込みませんか」と提案する仕組み。</p>
+      <p>個人で1人で使う段階では出番が少ない。OSS活動や複数人プロジェクトで重要になる。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ -->
+<section id="scenarios">
+  <h2><span class="num">04</span>シーン別ガイド</h2>
+  <p class="lead-p">実際にやりたいことから逆引き。コマンドはVS CodeのGUIでも代替可能。</p>
+
+  <article class="scenario">
+    <span class="scenario-num">SCENE 01</span>
+    <h3>別PCで作業を続けたい</h3>
+    <p>会社PCで作ったプロジェクトを、自宅Macで続きを作業する場面。</p>
+    <div class="step"><span class="step-num">1</span><div>新PCに <b>Git</b> と <b>VS Code</b>（と必要なら Claude Code）をインストール</div></div>
+    <div class="step"><span class="step-num">2</span><div>ターミナルで <code>git clone https://github.com/yasushi-inoue/gym-english.git</code></div></div>
+    <div class="step"><span class="step-num">3</span><div>10秒待つ → 全ファイル＋全履歴がPC上に出現</div></div>
+    <div class="step"><span class="step-num">4</span><div>編集 → <code>git push</code> で会社PC側にも反映（次回会社で <code>git pull</code>）</div></div>
+    <div class="card warn" style="margin-top:10px">
+      <div class="card-label">⚠️ 注意</div>
+      <p style="font-size:13px;margin:0">push時に認証を求められたら、新PCを<b>あなたのGitHubアカウントとして認証</b>する必要があります。一番楽なのは <code>gh auth login</code>（GitHub CLIをインストール後）か、ブラウザで自動的に立ち上がる Git Credential Manager の指示に従うこと。</p>
+    </div>
+  </article>
+
+  <article class="scenario">
+    <span class="scenario-num">SCENE 02</span>
+    <h3>やっぱり前のバージョンに戻したい</h3>
+    <p>3つのパターンで戻し方が変わる。今どの状態か見極めるのが鍵。</p>
+
+    <div class="card">
+      <div class="card-label">パターンA</div>
+      <h4>まだコミットしていない</h4>
+      <p style="font-size:13px">VS Codeのソース管理パネルでファイル横の「↶ Discard Changes」をクリック → 直前のコミット時点に戻る。一番気軽。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">パターンB</div>
+      <h4>コミット＆push済み、でも最新コミットを取り消したい</h4>
+      <p style="font-size:13px"><code>git revert HEAD</code> で「打ち消しコミット」を新規作成。履歴は残しつつ、中身だけ前の状態に戻る。安全で推奨。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">パターンC</div>
+      <h4>特定の過去バージョンに丸ごと戻したい</h4>
+      <p style="font-size:13px">タグを打ってあれば <code>git checkout v1.0 -- index.html</code>。コミットしてpushすると、過去版が「現在」として復活。</p>
+    </div>
+  </article>
+
+  <article class="scenario">
+    <span class="scenario-num">SCENE 03</span>
+    <h3>大きな修正を安全に試したい</h3>
+    <p>本番（main）を壊さずに実験するための定番手順。</p>
+    <div class="step"><span class="step-num">1</span><div><code>git checkout -b feature/srs-v2</code> で新ブランチを作成</div></div>
+    <div class="step"><span class="step-num">2</span><div>そのブランチで自由に編集・コミット。本番URLには影響しない</div></div>
+    <div class="step"><span class="step-num">3</span><div>気に入った → <code>git checkout main</code> → <code>git merge feature/srs-v2</code></div></div>
+    <div class="step"><span class="step-num">4</span><div>気に入らない → <code>git checkout main</code> → <code>git branch -D feature/srs-v2</code> でブランチごと削除</div></div>
+    <div class="key-quote">
+      <b>心理的効果が大きい</b>: 「壊しても戻せる」と分かっていると、思い切った実験ができる。これがブランチの本当の価値です。
+    </div>
+  </article>
+
+  <article class="scenario">
+    <span class="scenario-num">SCENE 04</span>
+    <h3>アプリを世界に公開したい</h3>
+    <p>HTMLファイルなら数クリックでURLになります。</p>
+    <div class="step"><span class="step-num">1</span><div>リポジトリのファイル名を <code>index.html</code> にしておく（ルートに置く）</div></div>
+    <div class="step"><span class="step-num">2</span><div>GitHubのリポジトリ画面 → Settings → Pages</div></div>
+    <div class="step"><span class="step-num">3</span><div>"Source" を <b>Deploy from a branch</b> にして main / root を選択 → Save</div></div>
+    <div class="step"><span class="step-num">4</span><div>1〜2分後、<code>https://&lt;ユーザー名&gt;.github.io/&lt;リポ名&gt;/</code> でアクセス可能</div></div>
+    <div class="card danger" style="margin-top:10px">
+      <div class="card-label">⚠️ 重要</div>
+      <p style="font-size:13px;margin:0">GitHub Pages は<b>世界中から見える</b>状態で公開されます。社内秘・APIキー・個人情報を含むものは絶対に置かないこと。<br>必要なら別の方法（Cloudflare Access等）と組み合わせる。</p>
+    </div>
+  </article>
+
+  <article class="scenario">
+    <span class="scenario-num">SCENE 05</span>
+    <h3>うっかり機密情報をコミットしてしまった</h3>
+    <p>APIキー・パスワードを書いたまま push してしまった時。</p>
+    <div class="card danger">
+      <div class="card-label">最重要</div>
+      <p style="font-size:13.5px"><b>そのAPIキーは即座に無効化（リボーク）</b>すること。<br>履歴から消すより、まず「漏れたキーは使えなくする」のが最優先。GitHubに一度上がったものは、コミット履歴から消しても<b>誰かがすでに見た／コピーした可能性</b>があるため。</p>
+    </div>
+    <div class="step"><span class="step-num">1</span><div>該当サービス（Anthropic / AWS等）の管理画面でキーを無効化</div></div>
+    <div class="step"><span class="step-num">2</span><div>新しいキーを発行し、<code>.env</code> 等に保存（<code>.gitignore</code>に必ず登録）</div></div>
+    <div class="step"><span class="step-num">3</span><div>履歴からも消したい場合は <code>git filter-repo</code> 等の高度な操作。判断に迷ったらClaudeに相談</div></div>
+  </article>
+</section>
+
+<!-- ============================================================ -->
+<section id="claude">
+  <h2><span class="num">05</span>Claude Code との役割分担</h2>
+  <p class="lead-p">Claude CodeとGitHubは別物で、補完関係にあります。</p>
+
+  <div class="compare">
+    <div>
+      <h4>💻 Claude Code</h4>
+      <ul>
+        <li>あなたのPCの中で動く<b>AIエージェント</b></li>
+        <li>ファイルを読む・書く・コマンドを実行する</li>
+        <li>VS Code拡張・CLI・専用アプリで動作</li>
+        <li>1台のPC内で完結する</li>
+        <li>料理人にあたる存在</li>
+      </ul>
+    </div>
+    <div>
+      <h4>☁️ GitHub</h4>
+      <ul>
+        <li>クラウド上の<b>履歴・共有の中央サーバー</b></li>
+        <li>コードを保管する・公開する・複数PCに同期する</li>
+        <li>ブラウザ・CLI・各種アプリから操作可能</li>
+        <li>世界中からアクセス可能</li>
+        <li>食材庫＋レシピ史にあたる存在</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <div class="card-label">うまい組み合わせ</div>
+    <p style="font-size:13.5px;margin:0">
+      Claude Codeに「〇〇を実装して」と頼む → ローカルで完結 → 気に入ったら「コミットメッセージ案を出して」と頼む → VS CodeのGUIでコミット → GitHubに push。<br>
+      <br>
+      Claudeは「コードを書く」「コミット文面を提案する」のが得意で、GitHubへの実際のpush操作は<b>あなたが許可した範囲でのみ</b>行います。
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="rollback">
+  <h2><span class="num">06</span>「困った時」の戻し方カタログ</h2>
+  <p class="lead-p">よくあるトラブル別に対処を整理。</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">😱 ファイルを間違って消した</h3>
+    <p style="font-size:13px"><span class="pill do">対処</span> コミット済みなら <code>git checkout HEAD -- &lt;ファイル名&gt;</code> で復活。</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">😱 コミットメッセージが恥ずかしい</h3>
+    <p style="font-size:13px"><span class="pill maybe">push前なら</span> <code>git commit --amend</code> でメッセージだけ書き直せる。<br><span class="pill dont">push後</span> 履歴の書き換えは複雑。新しい打ち消しコミットを足すのが安全。</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">😱 マージで競合（コンフリクト）が起きた</h3>
+    <p style="font-size:13px"><span class="pill do">対処</span> VS Codeが「両方の変更」「自分の変更を採用」「相手の変更を採用」のボタンを出してくれる。落ち着いて1つずつ選んで保存→コミット。</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">😱 GitHub Pages が更新されない</h3>
+    <p style="font-size:13px"><span class="pill do">対処</span> 1〜2分待つ。それでもダメなら Settings → Pages の状態を確認。Safariのキャッシュも疑う（プライベートブラウズで開き直す）。</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">😱 git push が "rejected" でエラー</h3>
+    <p style="font-size:13px"><span class="pill do">対処</span> たいてい「リモートに新しいコミットがある」が原因。<code>git pull</code> してから <code>git push</code> し直す。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="start">
+  <h2><span class="num">07</span>始め方ショートカット</h2>
+  <p class="lead-p">既にGitHubアカウントがある人向けの最短ルート。</p>
+
+  <h3>新しいプロジェクトをGitHubに上げる</h3>
+  <pre><code><span class="cmt"># 1) ローカルでフォルダを用意してGit初期化</span>
+mkdir my-project
+cd my-project
+git init -b main
+
+<span class="cmt"># 2) ファイルを作って初回コミット</span>
+echo "&lt;h1&gt;Hello&lt;/h1&gt;" &gt; index.html
+git add .
+git commit -m "Initial commit"
+
+<span class="cmt"># 3) GitHubで空のリポジトリを作成（ブラウザで github.com/new）</span>
+<span class="cmt">#    READMEや.gitignoreは追加しないのがコツ（衝突回避）</span>
+
+<span class="cmt"># 4) ローカルとGitHubを繋いでpush</span>
+git remote add origin https://github.com/&lt;user&gt;/&lt;repo&gt;.git
+git push -u origin main</code></pre>
+
+  <h3>既存のリポジトリを別PCに持ってくる</h3>
+  <pre><code><span class="cmt"># PCにGitが入っていれば、これだけ</span>
+git clone https://github.com/&lt;user&gt;/&lt;repo&gt;.git
+cd &lt;repo&gt;
+
+<span class="cmt"># 編集→コミット→push（初回はブラウザで認証が走る）</span>
+<span class="cmt"># vim/VS Code等で編集</span>
+git add .
+git commit -m "Update from another PC"
+git push</code></pre>
+
+  <h3>GitHub Pages を有効化する</h3>
+  <pre><code><span class="cmt"># GitHub上で（CLIを使わない場合）</span>
+1. リポジトリ画面 → Settings タブ
+2. 左メニューの Pages
+3. Source: <span class="key">Deploy from a branch</span>
+4. Branch: <span class="key">main</span> / <span class="key">/ (root)</span> → Save
+5. 1〜2分待つ → 表示されるURLでアクセス</code></pre>
+</section>
+
+</main>
+
+<footer>
+  <div>このガイドはあなた自身が辿った経験を元に組み立てています。</div>
+  <div class="repo-link">
+    📦 <a href="https://github.com/yasushi-inoue/github-guide" target="_blank" rel="noopener">github.com/yasushi-inoue/github-guide</a>
+  </div>
+  <div style="margin-top:12px;font-size:11px;">
+    🐙 自分でリポジトリの中を覗いてみることも、立派な学びです。
+  </div>
+</footer>
+
+</body>
+</html>
